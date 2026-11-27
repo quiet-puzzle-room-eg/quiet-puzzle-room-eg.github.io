@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>لغز الغرفة المقفولة</title><style>html,body{margin:0;min-height:100%}*{box-sizing:border-box}
+body { background: #fdfcfb; }
+.lr { display: flex; flex-direction: column; gap: 16px; text-align: right; }
+.lr-title { font-family: inherit; font-weight: 400; font-size: 28px; margin: 0; letter-spacing: 0; }
+.lr-intro { margin: 0; color: #585254; line-height: 1.8; }
+.lr-door { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #eae9ea; border-radius: 12px; background: #f4efec; }
+.lr-door-panel { font-size: 40px; line-height: 1; }
+.lr-door-text { font-weight: 600; }
+.lr-door.is-open { background: #e6f1ed; border-color: #73a89a; }
+.lr-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; direction: rtl; }
+.lr-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; border: 1px dashed #c0bebf; border-radius: 8px; background: #fff; }
+.lr-slot.is-on { border: 1px solid #73a89a; background: #e6f1ed; }
+.lr-slot-n { font-size: 11px; color: #585254; }
+.lr-slot-l { font-size: 26px; font-weight: 600; }
+.lr-count { margin: 0; color: #585254; font-size: 13px; }
+.lr-room { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px; border-radius: 12px; background: linear-gradient(#efe7e1 0 70%, #d9ccc2 70% 100%); }
+.lr-obj { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 104px; padding: 12px 8px; border: 1px solid #eae9ea; border-radius: 12px; background: #fff; color: #251f21; font: inherit; cursor: pointer; }
+.lr-obj:hover, .lr-obj:focus-visible { border-color: #251f21; outline: none; }
+.lr-obj.is-active { box-shadow: inset 0 0 0 2px #251f21; }
+.lr-obj.is-done { background: #e6f1ed; border-color: #73a89a; }
+.lr-obj-icon { font-size: 34px; line-height: 1.1; }
+.lr-obj-name { font-weight: 600; }
+.lr-obj-state { font-size: 12px; color: #585254; }
+.lr-panel { border: 1px solid #251f21; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.lr-panel-head { display: flex; align-items: center; gap: 8px; }
+.lr-q-n { margin-inline-start: auto; font-size: 12px; color: #585254; }
+.lr-q { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.6; }
+.lr-opts { display: flex; flex-direction: column; gap: 8px; }
+.lr-opt, .lr-btn { min-height: 48px; padding: 10px 14px; border: 1px solid #251f21; border-radius: 8px; background: #fff; color: #251f21; font: inherit; cursor: pointer; text-align: right; }
+.lr-btn { text-align: center; background: #251f21; color: #fff; }
+.lr-ghost { background: #fff; color: #251f21; border-color: #eae9ea; }
+.lr-opt:hover:not(:disabled) { background: #f4efec; }
+.lr-opt.is-wrong { color: #c0bebf; text-decoration: line-through; border-color: #eae9ea; cursor: default; }
+.lr-hint { margin: 0; color: #585254; font-size: 13px; }
+.lr-clue p { margin: 0 0 8px; line-height: 1.8; }
+.lr-clue-card { margin: 8px 0 12px; padding: 14px; border-radius: 8px; background: #e6f1ed; border: 1px solid #73a89a; font-size: 18px; }
+.lr-clue-card strong { font-size: 28px; }
+.lr-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.lr-input { flex: 1 1 160px; min-height: 48px; padding: 8px 12px; border: 1px solid #251f21; border-radius: 8px; font: inherit; font-size: 18px; text-align: right; direction: rtl; }
+.lr-win { padding: 16px; border-radius: 12px; background: #e6f1ed; border: 1px solid #73a89a; }
+.lr-win h2 { margin: 0 0 8px; font-size: 20px; }
+.lr-win p { margin: 0; line-height: 1.8; }
+.lr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid #eae9ea; padding-top: 12px; }
+.lr-foot span { font-size: 14px; }
+.lr-saved { margin: 0; width: 100%; font-size: 12px; color: #585254; }
+@media (min-width: 768px) { .lr-room { grid-template-columns: repeat(5, 1fr); } .lr-title { font-size: 36px; } }
+.lr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lr-snd { min-width: 48px; min-height: 48px; border: 1px solid #eae9ea; border-radius: 24px; background: #fff; font-size: 22px; cursor: pointer; }
+.lr-hintbtn { margin-top: 4px; }
+@keyframes lr-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes lr-flip { 0% { transform: rotateY(90deg) scale(.6); } 100% { transform: rotateY(0) scale(1); } }
+@keyframes lr-bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-8px) rotate(-6deg); } 70% { transform: translateY(0) rotate(4deg); } }
+@keyframes lr-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes lr-door { 0% { transform: perspective(200px) rotateY(0); } 100% { transform: perspective(200px) rotateY(-35deg); } }
+@keyframes lr-fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 100% { transform: translateY(260px) rotate(540deg); opacity: 0; } }
+.lr-pop { animation: lr-pop .45s ease-out both; }
+.lr-slot.is-new { animation: lr-flip .5s ease-out both; }
+.lr-obj:active .lr-obj-icon, .lr-obj.is-active .lr-obj-icon { animation: lr-bounce .6s ease-in-out; }
+.lr-obj.is-done .lr-obj-icon { animation: lr-pop .5s ease-out both; }
+.lr-opt.is-wrong { animation: lr-shake .35s ease-in-out; }
+.lr-door.is-open .lr-door-panel { animation: lr-door 1s ease-out both; transform-origin: right center; }
+.lr-win { position: relative; overflow: hidden; }
+.lr-conf { position: absolute; top: 0; width: 8px; height: 12px; border-radius: 2px; animation: lr-fall 2.2s ease-in both; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lr-pop, .lr-slot.is-new, .lr-obj *, .lr-opt.is-wrong, .lr-door-panel, .lr-conf { animation: none !important; } }
+
+body{font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Noto Sans Arabic',Arial,sans-serif;color:#251f21}#app{max-width:760px;margin:0 auto;padding:20px}.lr-opt,.lr-btn,.lr-obj,.lr-input,.lr-snd{font-family:inherit}
+</style></head><body><div id="app"></div><script>
+
+const SECRET_WORD = 'الاحتياجات';
+const SECRET_LETTERS = Array.from(SECRET_WORD);
+
+const items = [
+    { id: 1, icon: '🕰️', name: 'الساعة', clue: 'توقفت الساعة عند أول سنوات العمر، وخلفها ورقة صغيرة.', position: 4,
+      question: 'اضطراب طيف التوحد يظهر غالباً في؟',
+      options: ['المراهقة', 'السنوات الأولى من العمر', 'الشيخوخة', 'بعد الجامعة'], answer: 1,
+      why: 'تظهر علامات التوحد غالباً في السنوات الأولى من العمر.' },
+    { id: 2, icon: '🖼️', name: 'اللوحة', clue: 'خلف اللوحة وجدتِ ورقة مطوية.', position: 9,
+      question: 'من علامات التوحد المبكرة؟',
+      options: ['كثرة الكلام', 'حب اللعب الجماعي', 'ضعف التواصل البصري', 'سرعة الاستجابة للاسم'], answer: 2,
+      why: 'ضعف التواصل البصري من العلامات المبكرة.' },
+    { id: 3, icon: '📦', name: 'الصندوق', clue: 'انفتح الصندوق وفيه بطاقة مكتوب عليها حرف.', position: 1,
+      question: 'السلوك النمطي عند طفل التوحد معناه؟',
+      options: ['نوم كثير', 'جري سريع', 'كلام متصل', 'تكرار حركات أو أفعال بنفس الطريقة'], answer: 3,
+      why: 'السلوك النمطي هو تكرار الحركات أو الأفعال بنفس الطريقة.' },
+    { id: 4, icon: '🎨', name: 'الألوان', clue: 'بين علب الألوان وجدتِ بطاقة مخبأة.', position: 7,
+      question: 'من أبرز مجالات الصعوبة عند طفل التوحد؟',
+      options: ['القوة البدنية', 'النظر', 'التواصل والتفاعل الاجتماعي', 'السمع فقط'], answer: 2,
+      why: 'أبرز الصعوبات في التواصل والتفاعل الاجتماعي.' },
+    { id: 5, icon: '💡', name: 'اللمبة', clue: 'نور اللمبة أظهر حرفاً مكتوباً على الجدار.', position: 3,
+      question: 'استخدام البطاقات المصورة مع طفل التوحد هدفه؟',
+      options: ['دعم التواصل والفهم', 'تخويفه', 'تشتيته', 'عقابه'], answer: 0,
+      why: 'البطاقات المصورة تدعم التواصل والفهم.' },
+    { id: 6, icon: '📚', name: 'الكتب', clue: 'بين صفحات الكتاب بطاقة صغيرة.', position: 10,
+      question: 'أنسب بيئة لطفل التوحد؟',
+      options: ['مزدحمة وصاخبة', 'منظمة وهادئة وروتينها ثابت', 'متغيرة كل يوم', 'بدون قواعد'], answer: 1,
+      why: 'البيئة المنظمة الهادئة ذات الروتين الثابت هي الأنسب.' },
+    { id: 7, icon: '🎧', name: 'السماعات', clue: 'تحت السماعات وجدتِ بطاقة.', position: 6,
+      question: 'فرط الحساسية الحسية معناه؟',
+      options: ['ضعف الإحساس بالألم فقط', 'حب النوم', 'انزعاج شديد من أصوات أو أضواء أو لمس عادي', 'قوة الذاكرة'], answer: 2,
+      why: 'هو انزعاج شديد من مؤثرات عادية مثل الأصوات والأضواء واللمس.' },
+    { id: 8, icon: '🔍', name: 'العدسة', clue: 'العدسة كشفت حرفاً صغيراً على الأرض.', position: 2,
+      question: 'الكشف المبكر عن التوحد فايدته؟',
+      options: ['تأخير التعليم', 'إهمال الحالة', 'زيادة العزلة', 'بدء التدخل مبكراً وتحسين نمو الطفل'], answer: 3,
+      why: 'الكشف المبكر يسمح ببدء التدخل مبكراً ويحسن نمو الطفل.' },
+    { id: 9, icon: '✉️', name: 'الرسالة', clue: 'داخل الظرف بطاقة صغيرة.', position: 8,
+      question: 'دور المعلمة مع طفل التوحد؟',
+      options: ['عقابه على سلوكه', 'تجاهله', 'تدريبه بخطوات بسيطة وتعزيز السلوك الإيجابي', 'عزله'], answer: 2,
+      why: 'تدرب المعلمة الطفل بخطوات بسيطة وتعزز السلوك الإيجابي.' },
+    { id: 10, icon: '⭐', name: 'النجمة', clue: 'النجمة لمعت وظهر حرف أخير.', position: 5,
+      question: 'التعزيز الإيجابي معناه؟',
+      options: ['معاقبة الطفل', 'مكافأة السلوك المرغوب ليتكرر', 'تجاهل الطفل', 'منعه من اللعب'], answer: 1,
+      why: 'التعزيز الإيجابي هو مكافأة السلوك المرغوب ليتكرر.' },
+];
+
+
+
+const $=(s)=>document.querySelector(s);
+const normalize=(s)=>s.replace(/[\s\u064B-\u065F\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+let solved=[],opened=false,sound=true,active=null,wrong=[],hinted=[],fresh=null,confirmReset=false,guessMsg='';
+let ctx=null;
+function ac(){try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();}if(ctx.state==='suspended')ctx.resume();return ctx;}catch(e){return null}}
+function tone(f,st,d,type='sine',vol=.18,slide){const c=ac();if(!c)return;const t0=c.currentTime+st;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.05);}
+function play(n){if(!sound)return;if(n==='tap')tone(520,0,.08,'triangle',.1);else if(n==='creak'){tone(110,0,.7,'sawtooth',.07,200);tone(95,.15,.7,'sawtooth',.05,170);tone(260,.5,.35,'square',.03,140);}else if(n==='correct'){tone(660,0,.18,'sine',.2);tone(880,.12,.18,'sine',.2);tone(1320,.24,.3,'sine',.18);}else if(n==='wrong')tone(220,0,.25,'sine',.12,160);else if(n==='hint'){tone(740,0,.12,'triangle',.12);tone(990,.1,.18,'triangle',.12);}else if(n==='win'){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.14,i===6?.7:.2,'triangle',.2));tone(262,0,1.2,'sine',.1);}}
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const item=()=>items.find(i=>i.id===active)||null;
+function render(){
+  const it=item();const revealed=new Set(solved.map(id=>items.find(i=>i.id===id).position));const all=solved.length===items.length;
+  let h=`<div class="lr" dir="rtl" lang="ar"><div class="lr-top"><h1 class="lr-title">لغز الغرفة المقفولة</h1><button type="button" class="lr-snd" data-a="snd" aria-label="${sound?'إيقاف الصوت':'تشغيل الصوت'}">${sound?'🔊':'🔇'}</button></div>
+  <p class="lr-intro">الباب مقفول وكلمة السر مخبية في الغرفة. دوسي على أي حاجة في الغرفة، جاوبي سؤالها عن طفل التوحد صح، وخدي الحرف اللي جواها. في الآخر ركبي الحروف واكتبي كلمة السر.</p>
+  <div class="lr-door${opened?' is-open':''}"><div class="lr-door-panel">${opened?'🚪':'🔒'}</div><div class="lr-door-text">${opened?'الباب اتفتح!':'الباب مقفول'}</div></div><div class="lr-slots">`;
+  SECRET_LETTERS.forEach((l,i)=>{const on=revealed.has(i+1)||opened;h+=`<div class="lr-slot${on?' is-on':''}${fresh===i+1?' is-new':''}"><span class="lr-slot-n">${i+1}</span><span class="lr-slot-l">${on?l:'؟'}</span></div>`});
+  h+=`</div><p class="lr-count">${solved.length} من ${items.length} أدلة</p>`;
+  if(opened){h+=`<div class="lr-win lr-pop">${Array.from({length:18},(_,i)=>`<span class="lr-conf" style="left:${(i*37)%100}%;animation-delay:${(i%6)*.12}s;background:${['#73a89a','#ed313e','#251f21','#e2b04a'][i%4]}"></span>`).join('')}<h2>برافو! كلمة السر "${SECRET_WORD}"</h2><p>كل طفل توحد له احتياجاته، وفهمها بدري والتعامل معاها بهدوء وخطوات بسيطة هو اللي بيفتح الباب.</p></div>`;}
+  h+=`<div class="lr-room">`;
+  items.forEach(i=>{const d=solved.includes(i.id);h+=`<button type="button" class="lr-obj${d?' is-done':''}${active===i.id?' is-active':''}" data-a="open" data-id="${i.id}"><span class="lr-obj-icon">${i.icon}</span><span class="lr-obj-name">${i.name}</span><span class="lr-obj-state">${d?'الحرف '+SECRET_LETTERS[i.position-1]:'لسه مقفولة'}</span></button>`});
+  h+=`</div>`;
+  if(it){const d=solved.includes(it.id);h+=`<div class="lr-panel"><div class="lr-panel-head"><span class="lr-obj-icon">${it.icon}</span><strong>${it.name}</strong> <span class="lr-q-n">سؤال ${it.id} من ${items.length}</span></div><h2 class="lr-q">${it.question}</h2>`;
+    if(d){h+=`<div class="lr-clue"><p>${it.why}</p><p>${it.clue}</p><div class="lr-clue-card lr-pop">الحرف رقم ${it.position}: <strong>${SECRET_LETTERS[it.position-1]}</strong></div><button type="button" class="lr-btn" data-a="back">رجوع للغرفة</button></div>`;}
+    else{h+=`<div class="lr-opts">`;it.options.forEach((o,idx)=>{h+=`<button type="button" class="lr-opt${wrong.includes(idx)?' is-wrong':''}" ${wrong.includes(idx)?'disabled':''} data-a="choose" data-i="${idx}">${o}</button>`});
+      if(wrong.length>hinted.length)h+=`<p class="lr-hint" role="status">مش دي. جربي تاني، مفيش عقاب.</p>`;
+      if(it.options.length-wrong.length>2)h+=`<button type="button" class="lr-btn lr-ghost lr-hintbtn" data-a="hint">💡 تلميح: شيلي إجابة غلط</button>`;h+=`</div>`;}
+    h+=`</div>`;}
+  if(all&&!opened){h+=`<div class="lr-panel lr-final"><h2 class="lr-q">كل الحروف ظهرت. ركبيها واكتبي كلمة السر</h2><p class="lr-hint">الكلمة معناها: ما يحتاجه كل طفل ونحاول نفهمه عشان نساعده.</p><div class="lr-row"><input class="lr-input" id="g" placeholder="اكتبي الكلمة هنا" aria-label="كلمة السر" autocomplete="off"><button type="button" class="lr-btn" data-a="door">افتحي الباب</button></div>${guessMsg?`<p class="lr-hint" role="status">${guessMsg}</p>`:''}</div>`;}
+  h+=`<div class="lr-foot">${confirmReset?`<span>تبدأي من الأول؟</span> <button type="button" class="lr-btn lr-ghost" data-a="reset">أيوه ابدأي</button> <button type="button" class="lr-btn lr-ghost" data-a="noreset">لا</button>`:`<button type="button" class="lr-btn lr-ghost" data-a="ask">ابدأي من الأول</button>`}</div></div>`;
+  const g=$('#g');const gv=g?g.value:'';const focus=g&&document.activeElement===g;
+  $('#app').innerHTML=h;const g2=$('#g');if(g2){g2.value=gv;if(focus)g2.focus();g2.addEventListener('keydown',e=>{if(e.key==='Enter')act('door')});}
+}
+function act(a,el){
+  const it=item();
+  if(a==='snd'){sound=!sound;if(sound)play('tap');}
+  else if(a==='open'){active=+el.dataset.id;wrong=[];hinted=[];play('tap');}
+  else if(a==='back'){active=null;}
+  else if(a==='choose'&&it){const i=+el.dataset.i;if(i===it.answer){if(!solved.includes(it.id)){solved.push(it.id);fresh=it.position;}play('correct');}else if(!wrong.includes(i)){wrong.push(i);play('wrong');}}
+  else if(a==='hint'&&it){const pool=it.options.map((_,i)=>i).filter(i=>i!==it.answer&&!wrong.includes(i));if(pool.length>1){wrong.push(pool[0]);hinted.push(pool[0]);play('hint');}}
+  else if(a==='door'){const v=($('#g')||{}).value||'';if(normalize(v)===normalize(SECRET_WORD)){opened=true;guessMsg='';play('creak');setTimeout(()=>play('win'),650);}else{guessMsg='مش هي. دوري على الحروف وركبيها تاني.';play('wrong');}}
+  else if(a==='ask')confirmReset=true;else if(a==='noreset')confirmReset=false;
+  else if(a==='reset'){solved=[];opened=false;active=null;fresh=null;guessMsg='';confirmReset=false;}
+  render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b)});
+render();
+
+</script></body></html>
